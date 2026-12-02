@@ -1,14 +1,11 @@
 /* Homepage loading animation */
-[data-intro-seen] .loading {
-  display: none;
-}
-
 .loading {
   position: fixed;
   display: flex;
-  opacity: 1;
-  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 0.4s;
+  pointer-events: none;
   justify-content: center;
   align-items: center;
   top: 0;
@@ -23,9 +20,11 @@
   background-color: var(--bg-color, #1a1a1a);
 }
 
-.loading.fade-out {
-  opacity: 0;
-  pointer-events: none;
+[data-home-loading] .loading {
+  opacity: 1;
+  visibility: visible;
+  transition: none;
+  pointer-events: auto;
 }
 
 /* From Uiverse.io by Nawsome */
@@ -527,6 +526,20 @@
 
 .banter-loader__box:nth-child(9) {
   animation: moveBox-9 4s infinite;
+}
+
+:root:not([data-home-loading]) .banter-loader__box {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    transition: none;
+  }
+
+  .loading .banter-loader__box {
+    animation-play-state: paused;
+  }
 }
 
 /* Homepage ink plum */

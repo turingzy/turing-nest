@@ -4,7 +4,7 @@
       <div class="col-xs-12">
         {{ partial "header.html" . }}
 
-        <h1 class="taxonomy-term">Categories</h1>
+        <h1 class="taxonomy-term">{{ .Title }}</h1>
 
         <div class="categories-cloud">
           {{ range .Data.Terms.ByCount }}

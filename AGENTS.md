@@ -4,14 +4,14 @@ This file provides guidance for AI coding agents and other automated tools worki
 
 ## Project Overview
 
-TuringNest is a Hugo static site for a personal blog at https://blog.turingzy.cn. The content is primarily Chinese. The site uses the YinYang theme with local layout and partial overrides, and is deployed through Cloudflare Pages.
+TuringNest is a Hugo static site for a personal blog at https://blog.turingzy.cn. The content is primarily Chinese. The customized YinYang theme lives in `themes/yinyang/`, and the site is deployed through Cloudflare Pages.
 
 ## Commands
 
 ```bash
 hugo server -D                         # Start the local server, including drafts
 hugo                                   # Build the site into public/
-hugo new posts/<category>/<title>.md   # Create a post from archetypes/default.md
+hugo new content posts/<category>/<title>.md   # Create a draft from archetypes/default.md
 ```
 
 There is no package manager, Makefile, linter, or test suite configured. A successful `hugo` build is the primary validation check. Keep the local Hugo version aligned with the version configured for Cloudflare Pages; see the note at the top of `hugo.toml`.
@@ -21,29 +21,29 @@ There is no package manager, Makefile, linter, or test suite configured. A succe
 - `content/posts/<category>/` contains posts grouped into categories such as algorithm, backend-development, copy, film-review, others, and travel.
 - `content/about.md`, `content/games.md`, `content/travel-map.md`, and `content/photography.md` are the top-level content pages.
 - `data/` contains `games.json`, `china-provinces.json`, `travel-spots.yaml`, and `photography.yaml`, providing structured data to dedicated pages.
-- `themes/yinyang/layouts/` contains custom page layouts (including `games.html`, `travel-map.html`, `photography.html`, `404.html`, `terms.html`, and `index.json`).
-- `themes/yinyang/` contains the full theme, styling (`assets/css/index.css`), and templates.
+- `themes/yinyang/layouts/` contains the home, games, travel map, photography, and 404 templates, shared partials, and the search index template `index.json`. The `_default/` directory contains the base, article, list, and taxonomy templates and the Markdown image render hook.
+- `themes/yinyang/assets/css/` groups styles under `vendor/`, `base/`, `components/`, and `pages/`. The `styles.html` partial bundles shared CSS and selects the page stylesheet.
+- `themes/yinyang/assets/js/` contains shared scripts (`common.js`, `widget.js`) and page scripts (`home.js`, `article.js`, `travel-map.js`).
 - `static/` contains files copied directly to the generated site.
 - `archetypes/default.md` defines the front matter template for new posts.
 
 ## Content Conventions
 
-Posts use YAML front matter. Preserve existing fields and style (`title`, `slug`, `categories`, `date`) when editing or creating content. Keep post URLs stable (`/posts/:slug/`).
+Posts use YAML front matter. Preserve existing fields and style (`title`, `slug`, `categories`, `date`) when editing or creating content. Fill in the draft's empty `categories` field before publishing. Keep post URLs stable (`/posts/:slug/`).
 
 ## Theme Customizations
 
 Key YinYang partials and components:
 
-- `head.html`: Theme flash prevention, KaTeX math support, and meta/SEO tags
+- `head.html` applies the theme before paint, starts the homepage loading overlay, and includes the page styles, metadata, and KaTeX when applicable.
+- `seo.html` generates structured metadata for the current page.
 - `header.html`: Navigation, light/dark theme switching, and search trigger
-- `search.html`: Lightweight client-side fuzzy search powered by `index.json`
-- `single.html`: Table of contents, scroll-spy behavior, and post layout
-- `scripts.html`: Asset aggregation (`common`, `widget`, route scripts), fingerprinting, and lightbox/exit confirmation setup
+- `search.html` renders the search dialog. `common.js` fetches `index.json` when the dialog opens and ranks matches across titles, categories, and summaries.
+- `_default/single.html` renders articles, the table of contents, and Giscus comments. `article.js` handles table of contents interactions and comment session recovery.
+- `page.html` identifies the page type for `styles.html` and `scripts.html`. Both asset partials minify and fingerprint their outputs.
 - `sponsor.html`: Modal popover for donations/sponsorship (Ko-fi lazy iframe, WeChat/Alipay QR tabs)
-- `ink-plum.html`: Homepage canvas-based ink plum blossom interactive animation and poetry
-- `heatmap.html`: GitHub-style contribution heatmap on the homepage
+- `layouts/index.html` renders the homepage loading overlay, canvas, and heatmap data. `home.js` renders the ink plum animation, poetry, and heatmap. The overlay clears when the DOM and deferred scripts are ready, with a two-second fallback.
 - `related.html`: Weighted related post recommendations
-- `giscus.html`: Comments backed by GitHub Discussions
 
 Prefer extending the existing theme override points and page templates. Avoid modifying generated files under `public/`.
 
@@ -51,9 +51,9 @@ Prefer extending the existing theme override points and page templates. Avoid mo
 
 Third-party scripts and client-side interactions follow a tiered loading and performance strategy:
 
-- `assets/js/common.js`: Core site behaviors (theme toggle, uptime, gallery lightbox). Kept minimal for long-term cacheability.
-- `assets/js/widget.js`: Centralized manager for global floating/interactive widgets (Mailbike feedback dynamic loader, sponsor popover with lazy-loaded Ko-fi iframe). Aggregated through `scripts.html`.
-- **Page-specific libraries**: Heavy dependencies load strictly on demand (Giscus in `single.html`, Leaflet.js on `travel-map`).
+- `assets/js/common.js` handles uptime, theme switching, code copying, search, external link confirmation, and the gallery lightbox. It also initializes KaTeX when available and provides a fallback for game covers.
+- `assets/js/widget.js` loads Mailbike feedback and initializes the sponsor popover. The Ko-fi iframe loads when the international sponsor panel opens.
+- Giscus loads on posts through `_default/single.html`. Leaflet loads on the travel map through `styles.html` and `scripts.html`.
 - **Analytics & Tracking**: Configured via `params.extraHead` and guarded by `hugo.IsProduction` in `head.html` to prevent dev-environment data contamination.
 
 ## Configuration Notes

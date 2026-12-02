@@ -4,7 +4,7 @@
       "@type" : "{{ if .IsHome }}WebSite{{ else }}BlogPosting{{ end }}",
       "mainEntityOfPage": {
            "@type": "WebPage",
-           "@id": "{{ .Site.BaseURL }}"
+           "@id": "{{ .Permalink }}"
       },
       "articleSection" : "{{ .Section }}",
       "name" : "{{ .Title }}",

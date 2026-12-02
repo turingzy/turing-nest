@@ -1,34 +1,9 @@
-// 首次访问加载动画
-(function () {
-    var loader = document.getElementById("site-loader");
-    if (!loader) return;
-
-    var hasVisited = sessionStorage.getItem("has_seen_intro");
-    if (hasVisited) {
-      loader.style.display = "none";
-      return;
-    }
-    sessionStorage.setItem("has_seen_intro", "true");
-
-    function dismiss() {
-      if (loader._dismissed) return;
-      loader._dismissed = true;
-      loader.classList.add("fade-out");
-      setTimeout(function () {
-        loader.style.display = "none";
-      }, 400);
-    }
-
-    // 优雅跳动约 600ms 后平滑淡出，仪式感充足且绝不拖泥带水
-    setTimeout(dismiss, 300);
-  })();
-
 // 水墨背景
 (function(){
 'use strict';
 var cv=document.getElementById('ink-plum-canvas'),C=null;
 if(!cv)return;
-var W=0,H=0,LB=0,dpr=1,seed=0,prog=0,t0=0,scene=null,raf=0,startTimer=0;
+var W=0,H=0,LB=0,dpr=1,seed=0,prog=0,t0=0,scene=null,raf=0;
 var desktop=matchMedia('(min-width:961px)'),motion=matchMedia('(prefers-reduced-motion:reduce)');
 
 function rng(){seed=(seed*9301+49297)%233280;return seed/233280;}
@@ -233,7 +208,7 @@ function step(ts){
   prog=Math.min(1.12,(ts-t0)/3200*1.12);draw(prog);
   raf=prog<1.12?requestAnimationFrame(step):0;
 }
-function stop(){cancelAnimationFrame(raf);raf=0;clearTimeout(startTimer);}
+function stop(){cancelAnimationFrame(raf);raf=0;}
 function resize(){
   stop();W=innerWidth;H=innerHeight;measure();
   if(!desktop.matches||LB<70){
@@ -256,11 +231,8 @@ document.addEventListener('visibilitychange',function(){if(document.hidden){stop
 motion.addEventListener('change',function(){if(motion.matches){stop();prog=1.12;draw(prog);}});
 window.restartGentlemen=start;
 document.addEventListener('DOMContentLoaded',function(){
-  resize();if(!scene)return;
-  var ld=document.getElementById('site-loader');
-  if(motion.matches||document.hidden)return;
-  prog=0;draw(0);
-  startTimer=setTimeout(start,ld&&getComputedStyle(ld).display!=='none'?650:150);
+  resize();
+  start();
 });
 })();
 

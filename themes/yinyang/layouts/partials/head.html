@@ -1,16 +1,30 @@
 <head>
+  <meta charset="utf-8" />
+  {{ if .IsHome }}
+  <script>
+    (function () {
+      var root = document.documentElement;
+      function finishLoading() {
+        clearTimeout(timeout);
+        root.removeAttribute('data-home-loading');
+      }
+
+      // Deferred scripts initialize the heatmap before DOMContentLoaded.
+      // Release the page even if a deferred resource stalls.
+      var timeout = setTimeout(finishLoading, 2000);
+      document.addEventListener('DOMContentLoaded', finishLoading, { once: true });
+      root.setAttribute('data-home-loading', '');
+    })();
+  </script>
+  {{ end }}
   <script>
     (function() {
       var saved = localStorage.getItem('theme');
       var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       var theme = saved || (prefersDark ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', theme);
-      {{ if .IsHome }}
-      if (sessionStorage.getItem('has_seen_intro')) document.documentElement.setAttribute('data-intro-seen', '');
-      {{ end }}
     })();
   </script>
-  <meta charset="utf-8" />
   {{ hugo.Generator }}
 
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />

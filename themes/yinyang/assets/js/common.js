@@ -86,22 +86,20 @@ function updateRunningTime() {
 
 })();
 
-// 代码复制
 // 复制代码按钮
   (function () {
-    var lineNumberRegex = /^\s*\d+\s*/;
     var preList = document.querySelectorAll('.markdown-body pre');
     preList.forEach(function (pre) {
       var btn = document.createElement('button');
       btn.className = 'copy-btn';
       btn.textContent = 'Copy';
       btn.addEventListener('click', function () {
-        var codeBlock = pre.querySelector('code');
-        var text = codeBlock ? codeBlock.textContent : pre.textContent;
-        var cleaned = text.split('\n').map(function (line) {
-          return line.replace(lineNumberRegex, '');
-        }).join('\n');
-        navigator.clipboard.writeText(cleaned).then(function () {
+        var source = (pre.querySelector('code') || pre).cloneNode(true);
+        // Chroma marks inline line numbers as non-selectable with inline styles or the ln class.
+        source.querySelectorAll('.ln, span[style*="user-select:none"], .copy-btn').forEach(function (node) {
+          node.remove();
+        });
+        navigator.clipboard.writeText(source.textContent).then(function () {
           btn.textContent = 'Copied!';
           setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
         });
