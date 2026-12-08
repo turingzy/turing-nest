@@ -13,31 +13,6 @@
         <p class="travel-intro">点亮 <b>{{ len $spots }}</b> 座城市，每一个足迹都是一段难忘的记忆。</p>
 
         <div id="travel-map"></div>
-
-        <!-- 足迹时间线 -->
-        <section class="travel-log">
-          <h2 class="travel-log-title">足迹</h2>
-          <ol class="travel-log-list">
-            {{ range sort $spots "date" "desc" }}
-            <li class="travel-log-item">
-              <span class="travel-log-dot" aria-hidden="true"></span>
-              <div class="travel-log-body">
-                <p class="travel-log-head">
-                  <span class="travel-log-name">{{ .name }}</span>
-                  {{ if .date }}<time class="travel-log-date">{{ .date }}</time>{{ end }}
-                </p>
-                {{ if .posts }}
-                <p class="travel-log-posts">
-                  {{ range .posts }}
-                  <a href="{{ .url }}">{{ .title }}</a>
-                  {{ end }}
-                </p>
-                {{ end }}
-              </div>
-            </li>
-            {{ end }}
-          </ol>
-        </section>
       </div>
       {{ partial "footer.html" . }}
     </div>

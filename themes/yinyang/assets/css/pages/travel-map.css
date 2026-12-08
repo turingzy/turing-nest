@@ -1,15 +1,17 @@
-#travel-map {
-  width: 100%;
-  height: 65vh;
-  min-height: 460px;
-}
-
 :root {
   --travel-accent: #16a34a;
+  --travel-marker-ring: #15803d;
+  --travel-marker-fill: #ffffff;
+  --travel-surface: rgba(255, 255, 255, 0.94);
+  --travel-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
 [data-theme="dark"] {
   --travel-accent: #4ade80;
+  --travel-marker-ring: #4ade80;
+  --travel-marker-fill: #1a1a1a;
+  --travel-surface: rgba(30, 30, 30, 0.94);
+  --travel-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 }
 
 .travel-intro {
@@ -21,100 +23,23 @@
   font-size: 1.2em;
 }
 
-/* ---- 足迹时间线 ---- */
-.travel-log {
-  margin-top: 2.5rem;
-}
-
-.travel-log-title {
-  font-size: 1.1em;
-  border: none;
-  padding: 0;
-  margin-bottom: 1rem;
-}
-
-.travel-log-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: relative;
-}
-
-.travel-log-list::before {
-  content: "";
-  position: absolute;
-  left: 5px;
-  top: 6px;
-  bottom: 6px;
-  border-left: 2px dashed color-mix(in srgb, var(--text-color) 25%, transparent);
-}
-
-.travel-log-item {
-  position: relative;
-  display: flex;
-  gap: 1rem;
-  padding: 0.2rem 0.5rem 0.2rem 0;
-  margin: 0;
-}
-
-.travel-log-dot {
-  flex-shrink: 0;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--text-color) 35%, var(--bg-color));
-  border: 2px solid var(--bg-color);
-  margin-top: 0.5em;
-  position: relative;
-  z-index: 1;
-  transition: background 0.15s ease;
-}
-
-.travel-log-item:hover .travel-log-dot {
-  background: var(--travel-accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--travel-accent) 45%, transparent);
-}
-
-.travel-log-item:hover .travel-log-name {
-  color: var(--travel-accent);
-}
-
-.travel-log-body {
-  min-width: 0;
-}
-
-.post-content .travel-log-head {
-  margin: 0;
-  line-height: 1.7;
-}
-
-.travel-log-name {
-  font-weight: bold;
-}
-
-.travel-log-date {
-  margin-left: 0.7em;
-  font-size: 0.8em;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.post-content .travel-log-posts {
-  margin: 0 0 0.15rem;
-  font-size: 0.82em;
-  line-height: 1.8;
-}
-
-.post-content .travel-log-posts a {
-  color: var(--travel-accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  margin-right: 1em;
-}
-
-/* ---- 地图 ---- */
+/* ---- 地图容器 ---- */
 #travel-map {
-  border: 1px solid var(--border-color);
+  width: 100%;
+  height: 62vh;
+  min-height: 400px;
+  max-height: 620px;
+  border: 1px solid color-mix(in srgb, var(--text-color) 18%, transparent);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 0.25s ease;
+}
+
+@media screen and (max-width: 600px) {
+  #travel-map {
+    height: 50vh;
+    min-height: 340px;
+  }
 }
 
 .leaflet-container {
@@ -127,35 +52,197 @@
   outline: none;
 }
 
-/* 城市名：比省份名稍淡，默认不显示，点击圆环后出现 */
+.leaflet-container path.leaflet-interactive {
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+/* ---- 城市圆点标记 ---- */
+.travel-marker-icon {
+  background: transparent;
+  border: none;
+}
+
+.travel-marker {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+}
+
+.travel-marker-halo {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--travel-accent) 30%, transparent);
+  transform: scale(0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.travel-marker-dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--travel-marker-fill);
+  border: 1.5px solid var(--travel-marker-ring);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.travel-marker-icon:focus-visible .travel-marker-halo,
+.travel-marker:hover .travel-marker-halo,
+.travel-marker.is-hover .travel-marker-halo,
+.travel-marker.is-active .travel-marker-halo {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.travel-marker-icon:focus-visible .travel-marker-dot,
+.travel-marker:hover .travel-marker-dot,
+.travel-marker.is-hover .travel-marker-dot,
+.travel-marker.is-active .travel-marker-dot {
+  transform: scale(1.3);
+  background: var(--travel-accent);
+  border-color: var(--travel-marker-fill);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* ---- 地图 Tooltip（省份 & 城市悬停标签） ---- */
+.leaflet-tooltip.travel-region-tip,
 .leaflet-tooltip.travel-label {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  color: color-mix(in srgb, var(--text-color) 70%, transparent);
-  font-weight: bold;
-  font-size: 12px;
-  padding: 0;
-}
-
-.leaflet-tooltip-top::before,
-.leaflet-tooltip-bottom::before,
-.leaflet-tooltip-left::before,
-.leaflet-tooltip-right::before {
-  border: none;
-}
-
-/* 省份名：纯文字，无边框弹窗 */
-.leaflet-tooltip.travel-region-tip {
-  background: transparent;
-  border: none;
-  box-shadow: none;
+  background: var(--travel-surface);
   color: var(--text-color);
+  border: 1px solid color-mix(in srgb, var(--text-color) 14%, transparent);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 2px 8px;
   font-size: 12px;
-  font-weight: bold;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.leaflet-tooltip.travel-label {
+  border-color: color-mix(in srgb, var(--travel-accent) 45%, transparent);
+}
+
+.leaflet-tooltip.travel-region-tip::before,
+.leaflet-tooltip.travel-label::before {
+  display: none;
+}
+
+/* ---- 地图 Popup（点击城市卡片） ---- */
+.leaflet-popup.travel-popup .leaflet-popup-content-wrapper {
+  background: var(--travel-surface);
+  color: var(--text-color);
+  border: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent);
+  border-radius: 8px;
+  box-shadow: var(--travel-shadow);
+  padding: 0;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.leaflet-popup.travel-popup .leaflet-popup-content {
+  margin: 0;
+  min-width: 150px;
+  max-width: 240px;
+  line-height: 1.5;
+}
+
+.leaflet-popup.travel-popup .leaflet-popup-tip-container {
+  width: 20px;
+  height: 10px;
+}
+
+.leaflet-popup.travel-popup .leaflet-popup-tip {
+  background: var(--travel-surface);
+  border-right: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-color) 16%, transparent);
+  box-shadow: none;
+}
+
+.leaflet-popup.travel-popup .leaflet-popup-close-button {
+  top: 8px;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  font-size: 15px;
+  color: var(--text-secondary);
+  border-radius: 50%;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.leaflet-popup.travel-popup .leaflet-popup-close-button:hover {
+  color: var(--text-color);
+  background: color-mix(in srgb, var(--text-color) 8%, transparent);
+}
+
+.travel-popup-card {
+  padding: 8px 12px;
+}
+
+.travel-popup-head {
+  margin: 0;
+  padding-right: 22px;
+}
+
+.travel-popup-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.travel-popup-posts {
+  list-style: none;
+  margin: 5px 0 0;
+  padding: 5px 0 0;
+  border-top: 1px dashed color-mix(in srgb, var(--text-color) 15%, transparent);
+}
+
+.travel-popup-posts li {
+  margin: 1px 0;
   padding: 0;
 }
 
+.travel-popup-posts a {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--travel-accent) !important;
+  text-decoration: none !important;
+  line-height: 1.45;
+}
+
+.travel-popup-posts a:hover {
+  text-decoration: underline !important;
+  text-underline-offset: 2px;
+  font-weight: 600;
+}
+
+.travel-popup-empty {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* ---- 地图控件 ---- */
 .leaflet-top.leaflet-left .leaflet-control {
   margin: 10px 0 0 10px !important;
 }
@@ -174,15 +261,15 @@
   line-height: 1 !important;
   font-size: 16px !important;
   font-family: Arial, sans-serif !important;
-  background-color: var(--bg-color) !important;
-  border: 1px solid color-mix(in srgb, var(--text-color) 30%, transparent) !important;
+  background-color: var(--travel-surface) !important;
+  border: 1px solid color-mix(in srgb, var(--text-color) 22%, transparent) !important;
   border-radius: 50% !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   color: var(--text-secondary) !important;
   text-decoration: none !important;
-  transition: all 0.3s ease !important;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, background-color 0.2s ease !important;
   margin: 0 0 6px 0 !important;
   padding: 0 !important;
   cursor: pointer;
@@ -190,13 +277,25 @@
 
 .leaflet-control-zoom a:hover,
 .home-button:hover {
-  border-color: var(--text-secondary) !important;
-  color: var(--text-color) !important;
+  border-color: var(--travel-accent) !important;
+  color: var(--travel-accent) !important;
+  font-weight: normal !important;
+}
+
+.leaflet-control-zoom a:active,
+.home-button:active {
+  transform: scale(0.94);
+}
+
+.leaflet-control-zoom a.leaflet-disabled {
+  opacity: 0.35;
+  pointer-events: none;
 }
 
 .leaflet-control-attribution {
-  background: var(--bg-color) !important;
+  background: color-mix(in srgb, var(--bg-color) 85%, transparent) !important;
   color: var(--text-secondary) !important;
+  font-size: 11px !important;
 }
 
 .leaflet-control-attribution a {
