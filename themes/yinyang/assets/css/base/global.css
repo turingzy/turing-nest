@@ -4,8 +4,12 @@
   --text-secondary: #666666;
   --border-color: #000000;
   --link-color: #000000;
-  --code-bg: #cdcdcd;
-  --blockquote-color: #57606a;
+  --code-bg: rgba(0, 0, 0, 0.055);
+  --code-border: rgba(0, 0, 0, 0.11);
+  --code-color: #1f2328;
+  --blockquote-color: #4b5563;
+  --blockquote-bg: rgba(0, 0, 0, 0.03);
+  --blockquote-border: #2c2c2c;
   --header-line-color: #482936;
   --hover-bg: #000000;
   --hover-text: #ffffff;
@@ -18,8 +22,12 @@
   --text-secondary: #999999;
   --border-color: #e0e0e0;
   --link-color: #e0e0e0;
-  --code-bg: #333333;
-  --blockquote-color: #999999;
+  --code-bg: rgba(255, 255, 255, 0.09);
+  --code-border: rgba(255, 255, 255, 0.15);
+  --code-color: #f0f0f0;
+  --blockquote-color: #b0b5bc;
+  --blockquote-bg: rgba(255, 255, 255, 0.04);
+  --blockquote-border: #888888;
   --header-line-color: #e0e0e0;
   --hover-bg: #e0e0e0;
   --hover-text: #1a1a1a;
@@ -62,10 +70,47 @@ a:hover {
 }
 
 .markdown-body blockquote {
-  margin: 0;
-  padding: 0 1em;
+  margin: 1.4em 0;
+  padding: 0.8em 1.2em;
   color: var(--blockquote-color);
-  border-left: 0.25em solid var(--text-color);
+  background-color: var(--blockquote-bg);
+  border-left: 3.5px solid var(--blockquote-border);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.95em;
+  line-height: 1.75;
+}
+
+.markdown-body blockquote > :first-child {
+  margin-top: 0;
+}
+
+.markdown-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body blockquote p {
+  margin: 0.55em 0;
+  line-height: 1.75;
+}
+
+.markdown-body blockquote strong {
+  color: var(--text-color);
+  font-weight: 600;
+}
+
+.markdown-body blockquote a {
+  color: var(--text-color);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.markdown-body blockquote blockquote {
+  margin: 0.65em 0;
+}
+
+.markdown-body code,
+.markdown-body pre {
+  font-family: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 .markdown-body pre {
@@ -79,19 +124,37 @@ a:hover {
 }
 
 .markdown-body code {
-  padding: 0.2em 0.4em;
-  font-size: 100%;
+  padding: 0.16em 0.42em;
+  margin: 0 0.1em;
+  font-size: 0.86em;
+  color: var(--code-color);
   background-color: var(--code-bg);
-  border-radius: 4px;
+  border: 1px solid var(--code-border);
+  border-radius: 5px;
+  word-break: break-word;
+  vertical-align: 0.02em;
+}
+
+.markdown-body a code {
+  color: inherit;
+}
+
+.markdown-body a:hover code {
+  border-color: var(--border-color);
 }
 
 /* reset code */
 
-.markdown-body pre>code {
+.markdown-body pre code {
   padding: 0;
-  font-size: 100%;
-  background-color: inherit;
+  margin: 0;
+  font-size: inherit;
+  color: inherit;
+  background-color: transparent;
   border: 0;
+  border-radius: 0;
+  word-break: normal;
+  vertical-align: baseline;
 }
 
 @media screen and (max-width: 600px) {

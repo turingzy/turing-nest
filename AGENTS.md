@@ -43,7 +43,6 @@ Key YinYang partials and components:
 - `page.html` identifies the page type for `styles.html` and `scripts.html`. Both asset partials minify and fingerprint their outputs.
 - `sponsor.html`: Modal popover for donations/sponsorship (Ko-fi lazy iframe, WeChat/Alipay QR tabs)
 - `layouts/index.html` renders the homepage loading overlay, canvas, and heatmap data. `home.js` renders the ink plum animation, poetry, and heatmap. The overlay clears when the DOM and deferred scripts are ready, with a two-second fallback.
-- `related.html`: Weighted related post recommendations
 
 Prefer extending the existing theme override points and page templates. Avoid modifying generated files under `public/`.
 
