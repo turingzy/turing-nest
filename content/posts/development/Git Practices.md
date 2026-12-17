@@ -1,7 +1,7 @@
 ---
 title: Git Practices
 slug: git-practices
-categories: 后端开发
+categories: 开发
 date: 2026-04-11
 ---
 

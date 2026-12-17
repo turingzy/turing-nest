@@ -1,7 +1,7 @@
 ---
 title: Go Tutorials
 slug: go-tutorials
-categories: 后端开发
+categories: 开发
 tags:
   - Go
 date: 2026-02-20

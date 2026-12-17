@@ -1,7 +1,7 @@
 ---
 title: Agent 系列之执行系统
 slug: agent-series-action-execution
-categories: 后端开发
+categories: 开发
 date: 2026-05-14
 ---
 

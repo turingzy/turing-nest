@@ -1,7 +1,7 @@
 ---
 title: 单点登录（SSO）
 slug: single-sign-on
-categories: 后端开发
+categories: 开发
 date: 2025-02-14
 ---
 

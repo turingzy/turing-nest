@@ -1,7 +1,7 @@
 ---
 title: Agent 系列之行为范式
 slug: agent-series-behavioral-paradigm
-categories: 后端开发
+categories: 开发
 date: 2026-04-28
 ---
 

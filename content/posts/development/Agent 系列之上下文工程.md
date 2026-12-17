@@ -1,7 +1,7 @@
 ---
 title: Agent 系列之上下文工程
 slug: agent-series-context-engineering
-categories: 后端开发
+categories: 开发
 date: 2026-05-05
 ---
 
